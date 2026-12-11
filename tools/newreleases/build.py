@@ -1,6 +1,7 @@
 """Build the Buzzing Blends 'Our top 5 new releases' carousel.
 Usage: python3 build.py tracks.json OUTDIR
-tracks.json: {"date_label":"Friday 11 Dec","tracks":[{"artist","title","label","out","genre","art"}x5]}
+tracks.json: {"date_label":"Friday 11 Dec","tracks":[{"artist","title","label","genre","art","bpm","key","camelot"}x5]}
+bpm/key/camelot are optional (e.g. 126, "E Maj", "12B"); leave them out if unknown.
 'art' is a path to a square image. Writes OUTDIR/ig/*.jpg (1080x1350) and OUTDIR/tiktok/*.jpg (1080x1920)."""
 import io, os, sys, json, cairosvg
 from PIL import Image, ImageDraw, ImageFont
@@ -64,13 +65,23 @@ for i,t in enumerate(T,1):
     d.rounded_rectangle((W-MX-gw,y+8,W-MX,y+42),17,outline=Y,width=2); d.text((W-MX-14,y+25),g,font=gf,fill=Y,anchor='rm')
     tw=MW-218-gw-16
     d.text((MX+218,y+4),t['title'],font=fit(d,t['title'],S,34,tw),fill=C)
-    d.text((MX+218,y+50),t['artist'],font=fit(d,t['artist'],lambda s:S(s,500),26,MW-218),fill=G); y+=112
+    sub=t['artist']+''.join(f' · {v}' for v in [f"{t['bpm']} BPM" if t.get('bpm') else '', t.get('camelot','')] if v)
+    d.text((MX+218,y+50),sub,font=fit(d,sub,lambda s:S(s,500),26,MW-218),fill=G); y+=112
 stripes(d,H-150); slides.append(('1-cover',im))
 # tracks
 for i,t in enumerate(T,1):
     im=Image.new('RGB',(W,H),K); d=ImageDraw.Draw(im); topbar(im,d,f'NEW RELEASES · {i+1}/{N}')
     im.paste(art(t['art'],620),(MX,140))
     d.text((W-MX,130),f'{i:02d}',font=U(150),fill=Y,anchor='ra')
+    sy=420
+    if t.get('bpm'):
+        d.text((W-MX,sy),'BPM',font=S(24),fill=G,anchor='ra'); d.text((W-MX,sy+30),str(t['bpm']),font=U(72),fill=C,anchor='ra'); sy+=140
+    if t.get('key'):
+        d.text((W-MX,sy),'KEY',font=S(24),fill=G,anchor='ra')
+        kf=fit(d,t['key'].upper(),U,48,260); d.text((W-MX,sy+30),t['key'].upper(),font=kf,fill=C,anchor='ra'); sy+=30+kf.size+16
+        if t.get('camelot'):
+            cf=S(28); cw=d.textlength(t['camelot'],font=cf)+40
+            d.rounded_rectangle((W-MX-cw,sy,W-MX,sy+46),23,fill=Y); d.text((W-MX-cw/2,sy+23),t['camelot'],font=cf,fill=K,anchor='mm')
     y=800; sz=88
     while sz>44:
         f=U(sz); lines=wrap(d,t['title'].upper(),f,MW)
@@ -80,7 +91,7 @@ for i,t in enumerate(T,1):
     y+=16
     for x in wrap(d,t['artist'],S(42),MW): d.text((MX,y),x,font=S(42),fill=Y); y+=56
     py=H-150-50-56; x=MX
-    for txt,filled in [(t['genre'].upper(),True),(t['label'].upper(),False),(t['out'].upper(),False)]:
+    for txt,filled in [(t['genre'].upper(),True),(t['label'].upper(),False)]+([(t['out'].upper(),False)] if t.get('out') else []):
         x,_=pill(d,x,py,txt,filled=filled,sz=26)
     stripes(d,H-150); slides.append((f'{i+1}-track',im))
 # end
