@@ -1,0 +1,99 @@
+"""Build the Buzzing Blends 'Our top 5 new releases' carousel.
+Usage: python3 build.py tracks.json OUTDIR
+tracks.json: {"date_label":"Friday 11 Dec","tracks":[{"artist","title","label","out","genre","art"}x5]}
+'art' is a path to a square image. Writes OUTDIR/ig/*.jpg (1080x1350) and OUTDIR/tiktok/*.jpg (1080x1920)."""
+import io, os, sys, json, cairosvg
+from PIL import Image, ImageDraw, ImageFont
+HERE=os.path.dirname(os.path.abspath(__file__))
+Y='#F7C300'; K='#111111'; C='#F4F1EA'; G='#9C9A92'; L='#D3D1C7'
+def U(sz):
+    f=ImageFont.truetype(f'{HERE}/fonts/Unbounded.ttf',sz); f.set_variation_by_axes([800]); return f
+def S(sz,w=700):
+    f=ImageFont.truetype(f'{HERE}/fonts/SpaceGrotesk.ttf',sz); f.set_variation_by_axes([w]); return f
+svg=open(f'{HERE}/logo.svg').read().replace('<rect width="600" height="600" fill="#111111"/>','').replace('width="600" height="600" viewBox="0 0 600 600"','width="440" height="300" viewBox="80 140 440 300"')
+def logo(w):
+    h=round(w*300/440); return Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(),output_width=w,output_height=h))).convert('RGBA')
+W,H=1080,1350; MX=80; MW=W-2*MX
+def wrap(d,t,f,maxw):
+    out=[];cur=''
+    for w in t.split():
+        n=(cur+' '+w).strip()
+        if d.textlength(n,font=f)<=maxw: cur=n
+        else:
+            if cur: out.append(cur)
+            cur=w
+    out.append(cur); return out
+def topbar(im,d,right):
+    lg=logo(70); im.paste(lg,(MX,64),lg)
+    d.text((MX+84,64+24),'BUZZING BLENDS',font=U(26),fill=C,anchor='lm')
+    d.text((W-MX,64+24),right,font=S(28),fill=G,anchor='rm')
+def stripes(d,y,h=150,swipe=True):
+    d.rectangle((0,y,W,H),fill=Y); sh=18; gap=(h-3*sh)/4
+    for i in range(3):
+        yy=y+gap+i*(sh+gap); d.rectangle((0,yy,W,yy+sh),fill=K)
+    cy=y+h/2
+    if swipe:
+        d.rounded_rectangle((W-MX-270,cy-42,W-MX,cy+42),42,fill=K); d.text((W-MX-135,cy),'SWIPE →',font=U(34),fill=Y,anchor='mm')
+    tw=d.textlength('@buzzingblends',font=S(30))
+    d.rounded_rectangle((MX,cy-36,MX+tw+48,cy+36),36,fill=K); d.text((MX+24,cy),'@buzzingblends',font=S(30),fill=Y,anchor='lm')
+def pill(d,x,y,t,filled=False,sz=30):
+    f=S(sz); tw=d.textlength(t,font=f); h=sz+30
+    if filled: d.rounded_rectangle((x,y,x+tw+44,y+h),h/2,fill=Y); d.text((x+22,y+h/2),t,font=f,fill=K,anchor='lm')
+    else: d.rounded_rectangle((x,y,x+tw+44,y+h),h/2,outline=Y,width=3); d.text((x+22,y+h/2),t,font=f,fill=Y,anchor='lm')
+    return x+tw+44+14, h
+def fit(d,text,fn,start,maxw,minsz=20):
+    sz=start
+    while sz>minsz and d.textlength(text,font=fn(sz))>maxw: sz-=2
+    return fn(sz)
+def art(p,s): return Image.open(p).convert('RGB').resize((s,s),Image.LANCZOS)
+
+cfg=json.load(open(sys.argv[1])); OUT=sys.argv[2]; T=cfg['tracks']; N=len(T)+2
+os.makedirs(f'{OUT}/ig',exist_ok=True); os.makedirs(f'{OUT}/tiktok',exist_ok=True)
+slides=[]
+# cover
+im=Image.new('RGB',(W,H),K); d=ImageDraw.Draw(im); topbar(im,d,'NEW MUSIC FRIDAY')
+y=170
+for line,col in [('OUR TOP 5',C),('NEW RELEASES',Y)]:
+    f=fit(d,line,U,120,MW); d.text((MX,y),line,font=f,fill=col); y+=f.size+14
+y+=6; d.text((MX,y),f"Fresh picks from this week · {cfg['date_label']}",font=S(30,500),fill=L); y+=70
+d.line((MX,y,W-MX,y),fill='#3a3a37',width=2); y+=30
+for i,t in enumerate(T,1):
+    d.text((MX,y+18),f'{i:02d}',font=U(40),fill=Y)
+    im.paste(art(t['art'],90),(MX+100,y))
+    g=t['genre'].upper(); gf=S(20); gw=d.textlength(g,font=gf)+28
+    d.rounded_rectangle((W-MX-gw,y+8,W-MX,y+42),17,outline=Y,width=2); d.text((W-MX-14,y+25),g,font=gf,fill=Y,anchor='rm')
+    tw=MW-218-gw-16
+    d.text((MX+218,y+4),t['title'],font=fit(d,t['title'],S,34,tw),fill=C)
+    d.text((MX+218,y+50),t['artist'],font=fit(d,t['artist'],lambda s:S(s,500),26,MW-218),fill=G); y+=112
+stripes(d,H-150); slides.append(('1-cover',im))
+# tracks
+for i,t in enumerate(T,1):
+    im=Image.new('RGB',(W,H),K); d=ImageDraw.Draw(im); topbar(im,d,f'NEW RELEASES · {i+1}/{N}')
+    im.paste(art(t['art'],620),(MX,140))
+    d.text((W-MX,130),f'{i:02d}',font=U(150),fill=Y,anchor='ra')
+    y=800; sz=88
+    while sz>44:
+        f=U(sz); lines=wrap(d,t['title'].upper(),f,MW)
+        if all(d.textlength(x,font=f)<=MW for x in lines) and len(lines)*sz*1.08<=200: break
+        sz-=2
+    for x in lines: d.text((MX,y),x,font=f,fill=C); y+=int(sz*1.08)
+    y+=16
+    for x in wrap(d,t['artist'],S(42),MW): d.text((MX,y),x,font=S(42),fill=Y); y+=56
+    py=H-150-50-56; x=MX
+    for txt,filled in [(t['genre'].upper(),True),(t['label'].upper(),False),(t['out'].upper(),False)]:
+        x,_=pill(d,x,py,txt,filled=filled,sz=26)
+    stripes(d,H-150); slides.append((f'{i+1}-track',im))
+# end
+im=Image.new('RGB',(W,H),K); d=ImageDraw.Draw(im); topbar(im,d,f'NEW RELEASES · {N}/{N}')
+y=220
+for line,col in [('THE FULL',C),('PLAYLIST',Y)]:
+    f=fit(d,line,U,130,MW); d.text((MX,y),line,font=f,fill=col); y+=f.size+14
+y+=30
+for x in wrap(d,cfg.get('playlist_line','2,300+ tracks on the Blends playlist. New music added every week.'),S(40,500),MW): d.text((MX,y),x,font=S(40,500),fill=L); y+=54
+y+=40; pill(d,MX,y,'LINK IN BIO',filled=True,sz=34); y+=130
+for x in wrap(d,"Which one's going in your set?",U(54),MW): d.text((MX,y),x,font=U(54),fill=C); y+=66
+stripes(d,H-150,swipe=False); slides.append((f'{N}-playlist',im))
+for name,im in slides:
+    im.save(f'{OUT}/ig/{name}.jpg',quality=94)
+    c=Image.new('RGB',(1080,1920),K); c.paste(im,(0,200)); c.save(f'{OUT}/tiktok/{name}.jpg',quality=94)
+print('built',len(slides),'slides in',OUT)
