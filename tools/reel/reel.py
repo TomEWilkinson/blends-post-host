@@ -108,10 +108,11 @@ def main():
     ap.add_argument('--start', type=float, default=0); ap.add_argument('--dur', type=float, required=True)
     ap.add_argument('--still', type=float, required=True, help='time (s) in src of the cover frame')
     ap.add_argument('--hookdur', type=float, default=0, help='seconds the hook stays on screen (0 = whole clip)')
+    ap.add_argument('--coversrc', default=None, help='take the cover still from this clip instead of --src')
     ap.add_argument('--smooth', action='store_true', help='light denoise for crunchy phone footage')
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     still = os.path.join(a.out, 'still.png'); cov = os.path.join(a.out, 'cover.jpg'); hk = os.path.join(a.out, 'hook.png')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(a.still), '-i', a.src, '-frames:v', '1', still], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(a.still), '-i', a.coversrc or a.src, '-frames:v', '1', still], check=True)
     cover(still, a.title, a.venue, a.line, a.track, cov)
     hook_png(a.hook, hk)
     d = a.dur; hd = a.hookdur or d
