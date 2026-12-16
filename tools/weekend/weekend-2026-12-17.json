@@ -1,0 +1,48 @@
+{
+  "range": "THU 17 – SUN 20 DEC",
+  "days": [
+    {"label": "Friday 18 Dec", "picks": [
+      {"name": "Silva Bumpa: Sterling", "venue": "WHP Concourse · + free pop-up w/ Kepler", "genre": "UK Garage"},
+      {"name": "Lee Burridge (Extended Set)", "venue": "Joshua Brooks", "genre": "House"},
+      {"name": "Optimo (Espacio)", "venue": "The White Hotel", "genre": "Eclectic"},
+      {"name": "MAS 3rd Birthday: Or:la, Frank Haag", "venue": "SOUP", "genre": "House"}
+    ]},
+    {"label": "Saturday 19 Dec", "picks": [
+      {"name": "20 Years of WHP Pt.2", "venue": "Depot Mayfield · Carl Cox, Seth Troxler, Mall Grab", "genre": "House", "here": true},
+      {"name": "FREAKENSTEIN & Anz", "venue": "Amber's", "genre": "Bass"},
+      {"name": "Day Time Disco: Dave 'Love' Lee", "venue": "Joshua Brooks · from 4pm", "genre": "Disco"}
+    ]},
+    {"label": "Also on", "picks": [
+      {"name": "Thu: Koti 2nd Birthday · Fri: DJ Godfather", "venue": "The DBA · Hidden · + more on the last slide", "genre": "Club"}
+    ]}
+  ],
+  "headliners": [
+    {"date": "Saturday 19 Dec", "here": true, "title": "20 Years of WHP Pt.2",
+     "rows": [["Depot", "Carl Cox, Chris Stassy, Seth Troxler, Chloé Caillet, 2manydjs (DJ set), Delilah, Jordan Villa"],
+              ["Concourse", "Mall Grab, Ewan McVicar, Effy, Krystal Klear, Dan Shake, Ella Knight, Gina Breeze"],
+              ["Archive", "Dr Banana, Call Super, Ryan Elliott, Katia Curie, Papa Nugs, Eich & Spinelli"],
+              ["Vault", "Dusky, George Fitzgerald, Krysko & Greg Lord, Jasper James, Aletha"]],
+     "venue": "Depot Mayfield", "pills": ["House · Techno", "17:00–03:00", "Sold out"]},
+    {"date": "Friday 18 Dec", "title": "Silva Bumpa", "event": "Sterling · WHP Concourse only",
+     "support": "With Reeshy, Renceau and very special guest Dr Banana",
+     "extra": {"label": "Pre-party: Silva Bumpa B2B Kepler", "text": "Free pop-up celebrating Test Us on Sterling. 18:00–21:00, secret Manchester location. Free RSVP opens Thu 17 Dec, 10am, via @sterlingtrax bio."},
+     "venue": "Depot Mayfield", "pills": ["UK Garage", "21:00–04:00", "Sold out"]},
+    {"date": "Friday 18 Dec", "title": "Lee Burridge", "event": "Extended set",
+     "support": "All Day I Dream boss, long-form house in the Joshua Brooks basement",
+     "venue": "Joshua Brooks", "pills": ["House", "23:00–04:00"]}
+  ],
+  "underground": [
+    {"when": "Fri 18 Dec · 23:59", "name": "Optimo (Espacio)", "venue": "The White Hotel", "genre": "Eclectic", "note": "One of the last chances before the club shuts its doors at the end of the year."},
+    {"when": "Fri 18 Dec · 22:00", "name": "MAS 3rd Birthday: Or:la, Frank Haag", "venue": "SOUP", "genre": "House", "note": "With Bobby Scallop and Fenton Haslam."},
+    {"when": "Sat 19 Dec · 22:00", "name": "FREAKENSTEIN & Anz", "venue": "Amber's", "genre": "Bass", "note": "With Tristan da Cunha."}
+  ],
+  "also": [
+    {"when": "Thu 17 Dec · 19:00", "name": "Koti 2nd Birthday", "venue": "The DBA", "genre": "Club"},
+    {"when": "Fri 18 Dec · 23:00", "name": "Hidden x Juke Joint: DJ Godfather", "venue": "Hidden", "genre": "Ghettotech"},
+    {"when": "Fri 18 Dec · 23:00", "name": "Dungeon Meat (All Night Long)", "venue": "The Loft", "genre": "House"},
+    {"when": "Sat 19 Dec · 16:00", "name": "Day Time Disco: Dave 'Love' Lee", "venue": "Joshua Brooks", "genre": "Disco"},
+    {"when": "Sat 19 Dec · 22:00", "name": "The Tone Theory: DJ Pipe", "venue": "Hidden", "genre": "Garage"},
+    {"when": "Sat 19 Dec · 23:00", "name": "The Ghost (All Night Long)", "venue": "The Loft", "genre": "House"},
+    {"when": "Sat 19 Dec · 23:00", "name": "Allius & Cersy (All Night Long)", "venue": "SOUP", "genre": "House"}
+  ]
+}
