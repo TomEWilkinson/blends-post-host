@@ -64,6 +64,11 @@ for i,t in enumerate(T,1):
     g=t['genre'].upper(); gf=S(20); gw=d.textlength(g,font=gf)+28
     d.rounded_rectangle((W-MX-gw,y+8,W-MX,y+42),17,outline=Y,width=2); d.text((W-MX-14,y+25),g,font=gf,fill=Y,anchor='rm')
     tw=MW-218-gw-16
+    if t.get('highlight'):
+        d.rounded_rectangle((MX-16,y-12,W-MX+16,y+102),18,outline=Y,width=3)
+        hf=S(20); hl=t.get('highlight_short',t['highlight']).upper(); hw=d.textlength(hl,font=hf)+28
+        d.rounded_rectangle((W-MX-gw-12-hw,y+8,W-MX-gw-12,y+42),17,fill=Y); d.text((W-MX-gw-12-hw/2,y+25),hl,font=hf,fill=K,anchor='mm')
+        tw-=hw+12
     d.text((MX+218,y+4),t['title'],font=fit(d,t['title'],S,34,tw),fill=C)
     sub=t['artist']+''.join(f' · {v}' for v in [f"{t['bpm']} BPM" if t.get('bpm') else '', t.get('camelot','')] if v)
     d.text((MX+218,y+50),sub,font=fit(d,sub,lambda s:S(s,500),26,MW-218),fill=G); y+=112
@@ -90,6 +95,9 @@ for i,t in enumerate(T,1):
     for x in lines: d.text((MX,y),x,font=f,fill=C); y+=int(sz*1.08)
     y+=16
     for x in wrap(d,t['artist'],S(42),MW): d.text((MX,y),x,font=S(42),fill=Y); y+=56
+    if t.get('highlight'):
+        y+=18; hf=U(30); hl=t['highlight'].upper(); hw=d.textlength(hl,font=hf)+48
+        d.rounded_rectangle((MX,y,MX+hw,y+64),14,fill=Y); d.text((MX+24,y+32),hl,font=hf,fill=K,anchor='lm')
     py=H-150-50-56; x=MX
     for txt,filled in [(t['genre'].upper(),True),(t['label'].upper(),False)]+([(t['out'].upper(),False)] if t.get('out') else []):
         x,_=pill(d,x,py,txt,filled=filled,sz=26)
