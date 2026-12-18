@@ -1,15 +1,8 @@
-{"event": "20 Years of WHP Pt.2", "date": "Sat 19 Dec", "venue": "Depot Mayfield",
- "start": "17:00", "end": "03:00", "split": "22:00",
+{"event": "20 Years of WHP Pt.2", "date": "Sat 19 Dec", "date_long": "Saturday 19 December", "venue": "Depot Mayfield", "doors": "17:00–03:00", "credit": "@whp_mcr",
+ "pages": [{"label": "EARLY", "from": "17:00", "to": "20:00"}, {"label": "PEAK", "from": "20:00", "to": "00:00"}, {"label": "LATE", "from": "00:00", "to": "03:00"}],
  "rooms": [
   {"name": "Depot", "sets": [["Jordan Villa","17:30","18:30"],["Delilah","18:30","19:30"],["2manydjs","19:30","21:00"],["Chloé Caillet","21:00","22:30"],["Seth Troxler","22:30","00:00"],["Chris Stassy","00:00","01:30"],["Carl Cox","01:30","03:00"]]},
   {"name": "Concourse", "sets": [["Gina Breeze","17:30","18:30"],["Ella Knight","18:30","19:50"],["Dan Shake","19:50","21:10"],["Krystal Klear","21:10","22:35"],["Effy","22:35","00:00"],["Ewan McVicar","00:00","01:30"],["Mall Grab","01:30","03:00"]]},
-  {"name": "Vault", "sets": [["Aletha","19:00","20:20"],["Jasper James","20:20","21:40"],["Krysko & Greg Lord","21:40","23:00"],["George Fitzgerald","23:00","00:30"],["Dusky","00:30","02:00"]]},
-  {"name": "Archive", "sets": [["Eich & Spinelli","18:00","19:00"],["Papa Nugs","19:00","20:20"],["Katia Curie","20:20","21:40"],["Ryan Elliott","21:40","23:05"],["Call Super","23:05","00:30"],["Dr Banana","00:30","02:00"]]}
- ],
- "clashes": [
-  {"time": "22:30", "title": "Peak-time pressure", "names": [["Seth Troxler","Depot"],["Effy","Concourse"],["Krysko & Greg Lord","Vault"],["Ryan Elliott","Archive"]]},
-  {"time": "00:30", "title": "The midnight split", "names": [["Chris Stassy","Depot"],["Ewan McVicar","Concourse"],["Dusky","Vault"],["Dr Banana","Archive"]]},
-  {"time": "01:30", "title": "The big one", "names": [["Carl Cox","Depot"],["Mall Grab","Concourse"],["Dusky","Vault"],["Dr Banana","Archive"]]}
- ],
- "prompt": "01:30: Cox, Mall Grab, Dusky or Dr Banana? Comment your pick"
-}
+  {"name": "Archive", "sets": [["Eich & Spinelli","18:00","19:00"],["Papa Nugs","19:00","20:20"],["Katia Curie","20:20","21:40"],["Ryan Elliott","21:40","23:05"],["Call Super","23:05","00:30"],["Dr Banana","00:30","02:00"]]},
+  {"name": "Vault", "sets": [["Aletha","19:00","20:20"],["Jasper James","20:20","21:40"],["Krysko & Greg Lord","21:40","23:00"],["George Fitzgerald","23:00","00:30"],["Dusky","00:30","02:00"]]}
+ ]}
