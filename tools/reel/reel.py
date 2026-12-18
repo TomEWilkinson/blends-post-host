@@ -1,8 +1,9 @@
 """Buzzing Blends reel builder (v2: hook-first).
 
 The video opens straight on the footage with a short hook line on screen.
-The branded cover is added as the LAST frame only, so it can be used as the
-grid thumbnail (Buffer: video metadata.thumbnailOffset = the printed offset).
+The branded cover is frame 0 only (1/30 s, not noticeable in playback) so it is
+the grid thumbnail (Buffer: thumbnailOffset 0). Instagram ignores end-of-video
+thumbnail offsets, so --coverlast is not recommended.
 
 Usage:
   python3 reel.py --src clip.mov --start 12.8 --dur 8.2 --still 18.6 \
@@ -109,6 +110,7 @@ def main():
     ap.add_argument('--still', type=float, required=True, help='time (s) in src of the cover frame')
     ap.add_argument('--hookdur', type=float, default=0, help='seconds the hook stays on screen (0 = whole clip)')
     ap.add_argument('--coversrc', default=None, help='take the cover still from this clip instead of --src')
+    ap.add_argument('--coverlast', action='store_true', help='put the cover at the end instead of frame 0 (Instagram ignores end thumbnails)')
     ap.add_argument('--smooth', action='store_true', help='light denoise for crunchy phone footage')
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     still = os.path.join(a.out, 'still.png'); cov = os.path.join(a.out, 'cover.jpg'); hk = os.path.join(a.out, 'hook.png')
@@ -120,14 +122,14 @@ def main():
     fc = (f'[0:v]{vf}[b];[b][1:v]overlay=0:0:shortest=1:enable=\'lt(t,{hd:.2f})\',format=yuv420p[v];'
           f'[0:a]aresample=48000,loudnorm=I=-14:TP=-1.5:LRA=11,afade=t=out:st={d-0.4:.2f}:d=0.4[a];'
           f'[2:v]scale=1080:1920,setsar=1,format=yuv420p,fps=30[c];'
-          f'[v][a][c][3:a]concat=n=2:v=1:a=1[ov][oa]')
+          + ('[c][3:a][v][a]concat=n=2:v=1:a=1[ov][oa]' if not a.coverlast else '[v][a][c][3:a]concat=n=2:v=1:a=1[ov][oa]'))
     out = os.path.join(a.out, 'reel.mp4')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(a.start), '-t', f'{d:.2f}', '-i', a.src, '-loop', '1', '-i', hk,
                     '-loop', '1', '-framerate', '30', '-t', '0.0334', '-i', cov, '-f', 'lavfi', '-t', '0.0334', '-i', 'anullsrc=r=48000:cl=stereo',
                     '-filter_complex', fc, '-map', '[ov]', '-map', '[oa]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18',
                     '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', out], check=True)
     dur = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out]).decode())
-    print(json.dumps({'reel': out, 'cover': cov, 'duration_s': round(dur, 3), 'thumbnailOffset_ms': int((dur - 0.02) * 1000)}))
+    print(json.dumps({'reel': out, 'cover': cov, 'duration_s': round(dur, 3), 'thumbnailOffset_ms': int((dur - 0.02) * 1000) if a.coverlast else 0}))
 
 
 if __name__ == '__main__':
