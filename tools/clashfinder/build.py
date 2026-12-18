@@ -40,15 +40,16 @@ def footer(im, d, cfg, note):
 def grid_slide(cfg, page, i, n):
     im = Image.new('RGB', (W, H), K); d = ImageDraw.Draw(im)
     bar(im, d, f"CLASH FINDER · {page['label']}", f"{i}/{n}")
-    t0, t1 = m(page['from']), m(page['to']); hours = (t1 - t0) // 60
-    ppm = COLW / 60; X = lambda t: GX + (t - t0) * ppm
+    t0, t1 = m(page['from']), m(page['to'])
+    # each page stretches its own time range across the full grid width (pages can start off the hour)
+    ppm = (W - 35 - GX) / (t1 - t0); X = lambda t: GX + (t - t0) * ppm
     rows = cfg['rooms']; gy1 = ROW0 + len(rows) * ROWH
-    # alternating hour shading + hour labels
-    for k in range(hours):
-        x = GX + k * COLW
-        if k % 2 == 0: d.rectangle((x, ROW0 - 8, x + COLW, gy1 + 4), fill=SHADE)
-        hh = (t0 // 60 + k) % 24
-        d.text((x + 10, ROW0 - 30), f"{hh:02d}:00", font=S(28, 700), fill=Y, anchor='lm')
+    # alternating hour shading + time labels (page start, then each full hour)
+    marks = [t0] + [h for h in range((t0 // 60 + 1) * 60, t1, 60)]
+    for k, t in enumerate(marks):
+        x, xe = X(t), X(marks[k + 1] if k + 1 < len(marks) else t1)
+        if k % 2 == 0: d.rectangle((x, ROW0 - 8, xe, gy1 + 4), fill=SHADE)
+        d.text((x + 10, ROW0 - 30), f"{t // 60 % 24:02d}:{t % 60:02d}", font=S(28, 700), fill=Y, anchor='lm')
     cont_in = cont_out = False
     for r, room in enumerate(rows):
         y0 = ROW0 + r * ROWH
