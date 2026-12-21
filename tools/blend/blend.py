@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Buzzing Blends 'Album x Album' blend video.
+
+Layout (1080x1920):
+  top     : album art A  x  album art B, titles, BPM/key chips
+  middle  : rekordbox scrolling waveforms (cropped from the screen recording)
+  bottom  : overhead deck footage (synced to the screen-recording audio)
+Audio comes from the screen recording (clean master out) by default; set "audio": "deck" to use the
+phone's own mic instead (sounds like the room, and is naturally in sync with the deck footage).
+
+Usage: python3 blend.py spec.json
+spec = {
+  "deck": "IMG_0201.MOV", "deck_crop": [x, y, w, h], "deck_offset": 3.05,   # deck time = screen time + offset
+  "screen": "2026-11-14_18-48-59.mov", "wave_crop": [928, 628, 1600, 280],
+  "start": 10, "dur": 30,
+  "a": {"title": "...", "artist": "...", "art": "art_a.jpg", "bpm": "130", "key": "11A"},
+  "b": {...},
+  "out": "blend.mp4"
+}
+"deck_transpose": 2 rotates a sideways deck clip 90 degrees anticlockwise first (1 = clockwise).
+deck_crop is in the deck video's displayed (rotated) pixels and should have the 1080:950 aspect.
+"""
+import json, os, subprocess, sys
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'reel'))
+from reel import U, S, logo, wrap, Y, K, C, L, W, H  # noqa: E402
+
+ART_Y, ART = 150, 400
+WAVE_Y, WAVE_H = 760, 196
+DECK_Y, DECK_H = 970, 950
+
+
+def overlay(a, b, out):
+    im = Image.new('RGBA', (W, H), K)
+    d = ImageDraw.Draw(im)
+    # transparent windows for waveform + deck
+    im.paste((0, 0, 0, 0), (0, WAVE_Y, W, WAVE_Y + WAVE_H))
+    im.paste((0, 0, 0, 0), (0, DECK_Y, W, H))
+    xs = (60, W - 60 - ART)
+    for x, t in zip(xs, (a, b)):
+        art = Image.open(t['art']).convert('RGB').resize((ART, ART), Image.LANCZOS)
+        m = Image.new('L', (ART, ART), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, ART, ART), 22, fill=255)
+        im.paste(art, (x, ART_Y), m)
+        y = ART_Y + ART + 26
+        for ln in wrap(d, t['title'], U(30), ART)[:2]:
+            d.text((x, y), ln, font=U(30), fill=C); y += 40
+        d.text((x, y + 4), t['artist'], font=S(26), fill=L); y += 46
+        chip = f"{t['bpm']} BPM · {t['key']}"
+        cw = d.textlength(chip, font=S(24, 700)) + 32
+        d.rounded_rectangle((x, y + 6, x + cw, y + 48), 21, outline=Y, width=2)
+        d.text((x + 16, y + 27), chip, font=S(24, 700), fill=Y, anchor='lm')
+    # the big x
+    d.text((W // 2, ART_Y + ART // 2), '×', font=U(120), fill=Y, anchor='mm')
+    # logo pill over the deck footage
+    lg = logo(64); tw = d.textlength('BUZZING BLENDS', font=U(24))
+    px, py = 40, DECK_Y + 28
+    d.rounded_rectangle((px, py, px + 22 + lg.width + 14 + tw + 28, py + 64), 32, fill=K)
+    im.paste(lg, (px + 22, py + 1), lg)
+    d.text((px + 22 + lg.width + 14, py + 32), 'BUZZING BLENDS', font=U(24), fill=C, anchor='lm')
+    im.save(out)
+
+
+def main():
+    s = json.load(open(sys.argv[1]))
+    base = os.path.splitext(s['out'])[0]
+    ov = base + '-overlay.png'
+    overlay(s['a'], s['b'], ov)
+    dx, dy, dw, dh = s['deck_crop']; wx, wy, ww, wh = s['wave_crop']
+    st, du = s['start'], s['dur']
+    fc = (f"color=c={K}:s={W}x{H}:r=30:d={du}[bg];"
+          f"[0:v]{('transpose=' + str(s['deck_transpose']) + ',') if s.get('deck_transpose') is not None else ''}crop={dw}:{dh}:{dx}:{dy},scale={W}:{DECK_H},fps=30,setsar=1,setpts=PTS-STARTPTS[deck];"
+          f"[1:v]crop={ww}:{wh}:{wx}:{wy},scale={W}:{WAVE_H},fps=30,setsar=1,setpts=PTS-STARTPTS[wave];"
+          f"[bg][deck]overlay=0:{DECK_Y}:shortest=1[v1];[v1][wave]overlay=0:{WAVE_Y}:shortest=1[v2];"
+          f"[v2][2:v]overlay=0:0,format=yuv420p[v];"
+          f"[{'0' if s.get('audio') == 'deck' else '1'}:a]loudnorm=I=-14:TP=-1.5:LRA=11,afade=t=in:d=0.3,afade=t=out:st={du - 0.6}:d=0.6,aresample=48000[a]")
+    cmd = ['ffmpeg', '-v', 'error', '-y',
+           '-ss', str(st + s['deck_offset']), '-t', str(du), '-i', s['deck'],
+           '-ss', str(st), '-t', str(du), '-i', s['screen'],
+           '-loop', '1', '-t', str(du), '-i', ov,
+           '-filter_complex', fc, '-map', '[v]', '-map', '[a]', '-t', str(du),
+           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-c:a', 'aac', '-b:a', '192k',
+           '-movflags', '+faststart', s['out']]
+    subprocess.run(cmd, check=True)
+    print(json.dumps({'out': s['out'], 'overlay': ov, 'thumbnailOffset_ms': 0}))
+
+
+if __name__ == '__main__':
+    main()
