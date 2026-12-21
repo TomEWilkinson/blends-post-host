@@ -2,7 +2,8 @@
 Usage: python3 build.py tracks.json OUTDIR
 tracks.json: {"date_label":"Friday 11 Dec","tracks":[{"artist","title","label","genre","art","bpm","key","camelot"}x5]}
 bpm/key/camelot are optional (e.g. 126, "E Maj", "12B"); leave them out if unknown.
-'art' is a path to a square image. Writes OUTDIR/ig/*.jpg (1080x1350) and OUTDIR/tiktok/*.jpg (1080x1920)."""
+'art' is a path to a square image. Writes OUTDIR/ig/*.jpg (1080x1350) and OUTDIR/tiktok/*.jpg (1080x1920).
+With --reel it writes only OUTDIR/reel/*.jpg (1080x1920, no SWIPE pill or page counter) for tools/newreleases/reel.py."""
 import io, os, sys, json, cairosvg
 from PIL import Image, ImageDraw, ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__))
@@ -27,13 +28,13 @@ def wrap(d,t,f,maxw):
 def topbar(im,d,right):
     lg=logo(70); im.paste(lg,(MX,64),lg)
     d.text((MX+84,64+24),'BUZZING BLENDS',font=U(26),fill=C,anchor='lm')
-    d.text((W-MX,64+24),right,font=S(28),fill=G,anchor='rm')
+    d.text((W-MX,64+24),'NEW MUSIC FRIDAY' if REEL else right,font=S(28),fill=G,anchor='rm')
 def stripes(d,y,h=150,swipe=True):
     d.rectangle((0,y,W,H),fill=Y); sh=18; gap=(h-3*sh)/4
     for i in range(3):
         yy=y+gap+i*(sh+gap); d.rectangle((0,yy,W,yy+sh),fill=K)
     cy=y+h/2
-    if swipe:
+    if swipe and not REEL:
         d.rounded_rectangle((W-MX-270,cy-42,W-MX,cy+42),42,fill=K); d.text((W-MX-135,cy),'SWIPE →',font=U(34),fill=Y,anchor='mm')
     tw=d.textlength('@buzzingblends',font=S(30))
     d.rounded_rectangle((MX,cy-36,MX+tw+48,cy+36),36,fill=K); d.text((MX+24,cy),'@buzzingblends',font=S(30),fill=Y,anchor='lm')
@@ -48,8 +49,10 @@ def fit(d,text,fn,start,maxw,minsz=20):
     return fn(sz)
 def art(p,s): return Image.open(p).convert('RGB').resize((s,s),Image.LANCZOS)
 
+REEL='--reel' in sys.argv; sys.argv=[x for x in sys.argv if x!='--reel']
 cfg=json.load(open(sys.argv[1])); OUT=sys.argv[2]; T=cfg['tracks']; N=len(T)+2
 os.makedirs(f'{OUT}/ig',exist_ok=True); os.makedirs(f'{OUT}/tiktok',exist_ok=True)
+if REEL: os.makedirs(f'{OUT}/reel',exist_ok=True)
 slides=[]
 # cover
 im=Image.new('RGB',(W,H),K); d=ImageDraw.Draw(im); topbar(im,d,'NEW MUSIC FRIDAY')
@@ -113,6 +116,8 @@ y+=40; pill(d,MX,y,'LINK IN BIO',filled=True,sz=34); y+=130
 for x in wrap(d,"Which one's going in your set?",U(54),MW): d.text((MX,y),x,font=U(54),fill=C); y+=66
 stripes(d,H-150,swipe=False); slides.append((f'{N}-playlist',im))
 for name,im in slides:
+    c=Image.new('RGB',(1080,1920),K); c.paste(im,(0,200))
+    if REEL: c.save(f'{OUT}/reel/{name}.jpg',quality=94); continue
     im.save(f'{OUT}/ig/{name}.jpg',quality=94)
-    c=Image.new('RGB',(1080,1920),K); c.paste(im,(0,200)); c.save(f'{OUT}/tiktok/{name}.jpg',quality=94)
+    c.save(f'{OUT}/tiktok/{name}.jpg',quality=94)
 print('built',len(slides),'slides in',OUT)
