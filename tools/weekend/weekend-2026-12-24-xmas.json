@@ -1,0 +1,47 @@
+{
+  "title": "CHRISTMAS SPECIAL",
+  "range": "BOXING DAY WEEKEND · SAT 26 – MON 28 DEC",
+  "note": "Christmas Eve's a quiet one. Rest up, the weekend's stacked",
+  "big_max": 4,
+  "days": [
+    {"label": "Saturday 26 Dec · Boxing Day", "picks": [
+      {"name": "Solardo + Dan Costello", "venue": "Joshua Brooks", "genre": "Tech House"},
+      {"name": "Retro x Sanction x Timeless", "venue": "Sankeys · Danny Rampling, Mark XTC, Luvdup", "genre": "Classics"},
+      {"name": "Cam Stockman", "venue": "The Loft", "genre": "House"}
+    ]},
+    {"label": "Sunday 27 Dec", "picks": [
+      {"name": "WHP presents: Kaluki", "venue": "Depot Mayfield · Jamie Jones, Joseph Capriati, Max Dean, Luke Dean", "genre": "Tech House"},
+      {"name": "Erol Alkan: To The Rhythm", "venue": "YES", "genre": "Eclectic"},
+      {"name": "The Last Sunday Club", "venue": "The White Hotel", "genre": "House · UKG"}
+    ]},
+    {"label": "Monday 28 Dec · Bank Holiday", "picks": [
+      {"name": "SKAM: Afrodeutsche, MADE", "venue": "The White Hotel", "genre": "Techno"}
+    ]}
+  ],
+  "headliners": [
+    {"date": "Sunday 27 Dec", "title": "Kaluki", "event": "WHP presents · Depot Mayfield",
+     "rows": [["B2B", "Jamie Jones b2b Joseph Capriati b2b Max Dean b2b Luke Dean"],
+              ["Plus", "30+ more across the rooms"]],
+     "support": "Day-to-night Sunday session. Last entry 16:30, so don't leave it late.",
+     "venue": "Depot Mayfield", "pills": ["House · Tech House", "14:00–02:00"]},
+    {"date": "Saturday 26 Dec", "title": "Solardo", "event": "Boxing Day",
+     "support": "Manchester's own head home for Boxing Day in the Joshua Brooks basement, with support from Dan Costello.",
+     "venue": "Joshua Brooks", "pills": ["Tech House", "22:00–04:00"]},
+    {"date": "Saturday 26 Dec", "title": "Retro x Sanction x Timeless", "event": "Boxing Day classics",
+     "support": "Danny Rampling, Mark XTC, Luvdup, Kurt Daniels, Paul Taylor. Last entry midnight.",
+     "venue": "Sankeys", "pills": ["House · Classics", "21:00–05:00"]}
+  ],
+  "underground": [
+    {"when": "Sat 26 Dec", "name": "Cam Stockman", "venue": "The Loft", "genre": "House", "note": "Mancunian house and minimal, rolling grooves all night."},
+    {"when": "Sun 27 Dec · 18:00", "name": "Erol Alkan: To The Rhythm", "venue": "YES", "genre": "Eclectic", "note": "The Phantasy boss in the Pink Room, done by 23:00."},
+    {"when": "Sun 27 Dec · 19:00", "name": "The Last Sunday Club", "venue": "The White Hotel", "genre": "House · UKG", "note": "Norris 'Da Boss' Windross + Big Ang. The final one."},
+    {"when": "Mon 28 Dec · 17:00", "name": "SKAM", "venue": "The White Hotel", "genre": "Techno", "note": "Afrodeutsche, MADE, Rob Brown, Rob Hall, SDEM."}
+  ],
+  "also": [
+    {"when": "Sat 26 Dec · 17:00", "name": "One Village", "venue": "Bee Noir", "genre": "Afro House"},
+    {"when": "Sat 26 Dec · 20:00", "name": "Sabbia Boxing Day: Fazzo, Dyl J, Jesse P", "venue": "SDK", "genre": "Tech House"},
+    {"when": "Sat 26 Dec · 23:00", "name": "LBC Boxing Day: Omari", "venue": "Off The Square", "genre": "House"},
+    {"when": "Sat 26 Dec · 23:00", "name": "Majestic Boxing Day Special", "venue": "Stage & Radio", "genre": "UK Garage"},
+    {"when": "Sun 27 Dec", "name": "K-Klass", "venue": "Joshua Brooks", "genre": "House"}
+  ]
+}

@@ -24,8 +24,9 @@ def gpill(d, x_right, y, text, sz=20):
 def cover(cfg, n):
     im = Image.new('RGB', (W, H), K); d = ImageDraw.Draw(im); topbar(im, d, f"1/{n}")
     y = 150
-    f = fit(d, 'THIS WEEKEND', U, 110, MW); d.text((MX, y), 'THIS WEEKEND', font=f, fill=C); y += f.size + 8
-    d.text((MX, y), cfg['range'], font=U(44), fill=Y); y += 80
+    t = cfg.get('title', 'THIS WEEKEND')
+    f = fit(d, t, U, 110, MW); d.text((MX, y), t, font=f, fill=C); y += f.size + 8
+    rf = fit(d, cfg['range'], U, 44, MW); d.text((MX, y), cfg['range'], font=rf, fill=Y); y += 80
     for day in cfg['days']:
         d.text((MX, y), day['label'].upper(), font=S(26, 700), fill=G); y += 38
         for e in day['picks']:
@@ -45,6 +46,8 @@ def cover(cfg, n):
             d.text((MX, y + 34), e['venue'], font=fit(d, e['venue'], lambda s: S(s, 500), 22, tmax), fill=vc)
             y += h + 12
         y += 8
+    if cfg.get('note'):
+        d.text((MX, y + 4), cfg['note'], font=fit(d, cfg['note'], lambda s: S(s, 500), 26, MW), fill=G)
     stripes(d, H - 150)
     return im
 
@@ -90,11 +93,11 @@ def headliner(e, i, n):
     return im
 
 
-def listing(title, items, i, n, last=False):
+def listing(title, items, i, n, last=False, cfg_big=3):
     im = Image.new('RGB', (W, H), K); d = ImageDraw.Draw(im); topbar(im, d, f"{i}/{n}")
     y = 160
     f = fit(d, title.upper(), U, 84, MW); d.text((MX, y), title.upper(), font=f, fill=Y); y += f.size + 40
-    big = len(items) <= 3
+    big = len(items) <= cfg_big
     for e in items:
         d.text((MX, y), e['when'].upper(), font=S(24, 700), fill=G)
         gpill(d, W - MX, y - 4, e['genre'].upper(), sz=20)
@@ -116,7 +119,7 @@ def main():
     slides = [('1-cover', cover(cfg, n))]
     for k, e in enumerate(cfg['headliners']):
         slides.append((f'{k + 2}-headliner', headliner(e, k + 2, n)))
-    slides.append((f'{n - 1}-underground', listing('Underground picks', cfg['underground'], n - 1, n)))
+    slides.append((f'{n - 1}-underground', listing('Underground picks', cfg['underground'], n - 1, n, cfg_big=cfg.get('big_max', 3))))
     slides.append((f'{n}-also-on', listing('Also on', cfg['also'], n, n, last=True)))
     for name, im in slides:
         im.save(f'{out}/ig/{name}.jpg', quality=94)
