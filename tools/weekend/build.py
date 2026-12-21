@@ -6,12 +6,18 @@ import os, sys, json
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'newreleases'))
 import importlib.util
+REEL = '--reel' in sys.argv  # video version: no SWIPE pill or page counter
+if REEL: sys.argv.remove('--reel')
 spec = importlib.util.spec_from_file_location('nr', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'newreleases', 'build.py'))
 src = open(spec.origin).read().split("cfg=json.load")[0]
-ns = {'__file__': spec.origin}; exec(src, ns)
+ns = {'__file__': spec.origin}; exec(src, ns); ns['REEL'] = False  # keep the new-releases header text out
 U, S, W, H, MX, MW = ns['U'], ns['S'], ns['W'], ns['H'], ns['MX'], ns['MW']
 Y, K, C, G, L = ns['Y'], ns['K'], ns['C'], ns['G'], ns['L']
 topbar, stripes, pill, wrap, fit = ns['topbar'], ns['stripes'], ns['pill'], ns['wrap'], ns['fit']
+if REEL:
+    _tb, _st = topbar, stripes
+    topbar = lambda im, d, t: _tb(im, d, '')
+    stripes = lambda d, y, swipe=True: _st(d, y, swipe=False)
 
 
 def gpill(d, x_right, y, text, sz=20):
