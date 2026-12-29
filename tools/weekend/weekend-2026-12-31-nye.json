@@ -1,0 +1,45 @@
+{
+  "title": "NYE SPECIAL",
+  "range": "SEE OUT 2026 · THURSDAY 31 DEC",
+  "note": "Last WHP before the fallow year · Last ever NYE at The White Hotel",
+  "big_max": 3,
+  "days": [
+    {"label": "Thursday 31 Dec · New Year's Eve", "picks": [
+      {"name": "WHP: Defected + Glitterbox", "venue": "Depot Mayfield · Groove Armada, Eats Everything", "genre": "House"},
+      {"name": "Tinlicker (DJ Set)", "venue": "Victoria Warehouse · Dosem", "genre": "Melodic"},
+      {"name": "Inner City (DJ Set)", "venue": "Joshua Brooks", "genre": "Classics"},
+      {"name": "The Final NYE", "venue": "The White Hotel · 11pm–10am", "genre": "Underground"},
+      {"name": "Homoelectric NYE", "venue": "Hidden", "genre": "Disco · Techno"},
+      {"name": "Miguel Campbell", "venue": "Sankeys", "genre": "House"}
+    ]},
+    {"label": "Friday 1 Jan · New Year's Day", "picks": [
+      {"name": "Moxy Muzik: Darius Syrossian", "venue": "Sankeys", "genre": "House · UKG"}
+    ]}
+  ],
+  "headliners": [
+    {"date": "Thursday 31 Dec", "title": "Defected + Glitterbox", "event": "WHP New Year's Eve · the last big WHP before the fallow year",
+     "rows": [["Headline", "Groove Armada (DJ set) · Eats Everything"],
+              ["B2B", "Sam Divine b2b Low Steppa"],
+              ["Plus", "Oden & Fatzo and more"]],
+     "support": "Last entry 10pm, so don't leave it late.",
+     "venue": "Depot Mayfield", "pills": ["House", "20:00–04:00"]},
+    {"date": "Thursday 31 Dec", "title": "Tinlicker", "event": "NYE (DJ Set)",
+     "support": "Utrecht's melodic house duo see in 2027, with Dosem and Liz Dreher b2b Sam T Harper.",
+     "venue": "O2 Victoria Warehouse", "pills": ["Melodic House", "From 21:00"]},
+    {"date": "Thursday 31 Dec", "title": "Inner City", "event": "New Year's Eve (DJ Set)",
+     "support": "Detroit royalty under the arches, with Dantiez Saunderson, Miruna Ghica and Lewis Barlow.",
+     "venue": "Joshua Brooks", "pills": ["House · Classics", "21:00–04:00"]}
+  ],
+  "underground": [
+    {"when": "Thu 31 Dec · 23:00", "name": "The Final NYE", "venue": "The White Hotel", "genre": "Underground", "note": "11 hours, through to 10am. There won't be another one."},
+    {"when": "Thu 31 Dec · 22:00", "name": "Homoelectric NYE", "venue": "Hidden", "genre": "Disco · Techno", "note": "House, techno and disco, Homoelectric style."},
+    {"when": "Thu 31 Dec · 23:00", "name": "Miguel Campbell", "venue": "Sankeys", "genre": "House", "note": "Back after a sold-out Halloween, with Pirate Copy + Luca 606."}
+  ],
+  "also": [
+    {"when": "Thu 31 Dec", "name": "Strictly Jungle & DnB Classics", "venue": "Rebellion", "genre": "DnB"},
+    {"when": "Thu 31 Dec", "name": "Disco Puss: Confetti Kitties", "venue": "YES Pink Room", "genre": "Disco"},
+    {"when": "Thu 31 Dec", "name": "Mr Scruff + MC Kwasi", "venue": "MORGANS", "genre": "Eclectic"},
+    {"when": "Thu 31 Dec · 20:00", "name": "The Little Disco (free entry)", "venue": "Freight Island", "genre": "Disco · House"},
+    {"when": "Fri 1 Jan", "name": "Moxy Muzik: Darius Syrossian", "venue": "Sankeys", "genre": "House · UKG"}
+  ]
+}
