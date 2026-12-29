@@ -28,7 +28,7 @@ def wrap(d,t,f,maxw):
 def topbar(im,d,right):
     lg=logo(70); im.paste(lg,(MX,64),lg)
     d.text((MX+84,64+24),'BUZZING BLENDS',font=U(26),fill=C,anchor='lm')
-    d.text((W-MX,64+24),'NEW MUSIC FRIDAY' if REEL else right,font=S(28),fill=G,anchor='rm')
+    d.text((W-MX,64+24),cfg.get('reel_tag','NEW MUSIC FRIDAY') if REEL else right,font=S(28),fill=G,anchor='rm')
 def stripes(d,y,h=150,swipe=True):
     d.rectangle((0,y,W,H),fill=Y); sh=18; gap=(h-3*sh)/4
     for i in range(3):
@@ -55,11 +55,11 @@ os.makedirs(f'{OUT}/ig',exist_ok=True); os.makedirs(f'{OUT}/tiktok',exist_ok=Tru
 if REEL: os.makedirs(f'{OUT}/reel',exist_ok=True)
 slides=[]
 # cover
-im=Image.new('RGB',(W,H),K); d=ImageDraw.Draw(im); topbar(im,d,'NEW MUSIC FRIDAY')
+im=Image.new('RGB',(W,H),K); d=ImageDraw.Draw(im); topbar(im,d,cfg.get('cover_tag','NEW MUSIC FRIDAY'))
 y=170
-for line,col in [('OUR TOP 5',C),('NEW RELEASES',Y)]:
+for line,col in zip(cfg.get('cover_lines',['OUR TOP 5','NEW RELEASES']),[C,Y]):
     f=fit(d,line,U,120,MW); d.text((MX,y),line,font=f,fill=col); y+=f.size+14
-y+=6; d.text((MX,y),f"Fresh picks from this week · {cfg['date_label']}",font=S(30,500),fill=L); y+=70
+y+=6; d.text((MX,y),cfg.get('cover_sub',f"Fresh picks from this week · {cfg.get('date_label','')}"),font=S(30,500),fill=L); y+=70
 d.line((MX,y,W-MX,y),fill='#3a3a37',width=2); y+=30
 for i,t in enumerate(T,1):
     d.text((MX,y+18),f'{i:02d}',font=U(40),fill=Y)
@@ -78,7 +78,7 @@ for i,t in enumerate(T,1):
 stripes(d,H-150); slides.append(('1-cover',im))
 # tracks
 for i,t in enumerate(T,1):
-    im=Image.new('RGB',(W,H),K); d=ImageDraw.Draw(im); topbar(im,d,f'NEW RELEASES · {i+1}/{N}')
+    im=Image.new('RGB',(W,H),K); d=ImageDraw.Draw(im); topbar(im,d,f"{cfg.get('page_tag','NEW RELEASES')} · {i+1}/{N}")
     im.paste(art(t['art'],620),(MX,140))
     d.text((W-MX,130),f'{i:02d}',font=U(150),fill=Y,anchor='ra')
     sy=420
@@ -106,14 +106,14 @@ for i,t in enumerate(T,1):
         x,_=pill(d,x,py,txt,filled=filled,sz=26)
     stripes(d,H-150); slides.append((f'{i+1}-track',im))
 # end
-im=Image.new('RGB',(W,H),K); d=ImageDraw.Draw(im); topbar(im,d,f'NEW RELEASES · {N}/{N}')
+im=Image.new('RGB',(W,H),K); d=ImageDraw.Draw(im); topbar(im,d,f"{cfg.get('page_tag','NEW RELEASES')} · {N}/{N}")
 y=220
 for line,col in [('THE FULL',C),('PLAYLIST',Y)]:
     f=fit(d,line,U,130,MW); d.text((MX,y),line,font=f,fill=col); y+=f.size+14
 y+=30
 for x in wrap(d,cfg.get('playlist_line','2,300+ tracks on the Blends playlist. New music added every week.'),S(40,500),MW): d.text((MX,y),x,font=S(40,500),fill=L); y+=54
 y+=40; pill(d,MX,y,'LINK IN BIO',filled=True,sz=34); y+=130
-for x in wrap(d,"Which one's going in your set?",U(54),MW): d.text((MX,y),x,font=U(54),fill=C); y+=66
+for x in wrap(d,cfg.get('end_question',"Which one's going in your set?"),U(54),MW): d.text((MX,y),x,font=U(54),fill=C); y+=66
 stripes(d,H-150,swipe=False); slides.append((f'{N}-playlist',im))
 for name,im in slides:
     c=Image.new('RGB',(1080,1920),K); c.paste(im,(0,200))
