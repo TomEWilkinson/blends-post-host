@@ -20,7 +20,9 @@ def main():
     ap.add_argument('--track', type=float, default=2.6)
     ap.add_argument('--end', type=float, default=2.2)
     a = ap.parse_args()
-    fs = sorted(glob.glob(os.path.join(a.slides, '*.jpg')) + glob.glob(os.path.join(a.slides, '*.png')))
+    import re
+    num = lambda f: [int(x) if x.isdigit() else x for x in re.split(r'(\d+)', os.path.basename(f))]
+    fs = sorted(glob.glob(os.path.join(a.slides, '*.jpg')) + glob.glob(os.path.join(a.slides, '*.png')), key=num)  # 2 before 10
     if len(fs) < 3:
         raise SystemExit('need at least 3 slides')
     durs = [a.cover] + [a.track] * (len(fs) - 2) + [a.end]
