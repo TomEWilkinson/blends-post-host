@@ -61,20 +61,22 @@ for line,col in zip(cfg.get('cover_lines',['OUR TOP 5','NEW RELEASES']),[C,Y]):
     f=fit(d,line,U,120,MW); d.text((MX,y),line,font=f,fill=col); y+=f.size+14
 y+=6; d.text((MX,y),cfg.get('cover_sub',f"Fresh picks from this week · {cfg.get('date_label','')}"),font=S(30,500),fill=L); y+=70
 d.line((MX,y,W-MX,y),fill='#3a3a37',width=2); y+=30
+k=1.0 if len(T)<=5 else max(0.55,(H-150-30-y)/(len(T)*112))  # shrink rows to fit a top 10
 for i,t in enumerate(T,1):
-    d.text((MX,y+18),f'{i:02d}',font=U(40),fill=Y)
-    im.paste(art(t['art'],90),(MX+100,y))
-    g=t['genre'].upper(); gf=S(20); gw=d.textlength(g,font=gf)+28
-    d.rounded_rectangle((W-MX-gw,y+8,W-MX,y+42),17,outline=Y,width=2); d.text((W-MX-14,y+25),g,font=gf,fill=Y,anchor='rm')
-    tw=MW-218-gw-16
+    q=lambda v:int(round(v*k))
+    d.text((MX,y+q(18)),f'{i:02d}',font=U(q(40)),fill=Y)
+    im.paste(art(t['art'],q(90)),(MX+q(100),y))
+    g=t['genre'].upper(); gf=S(q(20)); gw=d.textlength(g,font=gf)+q(28)
+    d.rounded_rectangle((W-MX-gw,y+q(8),W-MX,y+q(42)),q(17),outline=Y,width=2); d.text((W-MX-q(14),y+q(25)),g,font=gf,fill=Y,anchor='rm')
+    tx=MX+q(218); tw=W-MX-tx-gw-16
     if t.get('highlight'):
-        d.rounded_rectangle((MX-16,y-12,W-MX+16,y+102),18,outline=Y,width=3)
-        hf=S(20); hl=t.get('highlight_short',t['highlight']).upper(); hw=d.textlength(hl,font=hf)+28
-        d.rounded_rectangle((W-MX-gw-12-hw,y+8,W-MX-gw-12,y+42),17,fill=Y); d.text((W-MX-gw-12-hw/2,y+25),hl,font=hf,fill=K,anchor='mm')
+        d.rounded_rectangle((MX-16,y-q(12),W-MX+16,y+q(102)),18,outline=Y,width=3)
+        hf=S(q(20)); hl=t.get('highlight_short',t['highlight']).upper(); hw=d.textlength(hl,font=hf)+q(28)
+        d.rounded_rectangle((W-MX-gw-12-hw,y+q(8),W-MX-gw-12,y+q(42)),q(17),fill=Y); d.text((W-MX-gw-12-hw/2,y+q(25)),hl,font=hf,fill=K,anchor='mm')
         tw-=hw+12
-    d.text((MX+218,y+4),t['title'],font=fit(d,t['title'],S,34,tw),fill=C)
+    d.text((tx,y+q(4)),t['title'],font=fit(d,t['title'],S,q(34),tw),fill=C)
     sub=t['artist']+''.join(f' · {v}' for v in [f"{t['bpm']} BPM" if t.get('bpm') else '', t.get('camelot','')] if v)
-    d.text((MX+218,y+50),sub,font=fit(d,sub,lambda s:S(s,500),26,MW-218),fill=G); y+=112
+    d.text((tx,y+q(50)),sub,font=fit(d,sub,lambda s:S(s,500),q(26),W-MX-tx),fill=G); y+=q(112)
 stripes(d,H-150); slides.append(('1-cover',im))
 # tracks
 for i,t in enumerate(T,1):
