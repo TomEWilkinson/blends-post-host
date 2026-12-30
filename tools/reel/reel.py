@@ -69,8 +69,9 @@ def pill(im, y=1546):
     d.text((88 + lg.width + 18, y + 42), 'BUZZING BLENDS', font=U(30), fill=C, anchor='lm')
 
 
-def cover(still, title, venue, line, track, out):
-    im = grade(Image.open(still)).resize((W, H), Image.LANCZOS) if Image.open(still).size != (W, H) else grade(Image.open(still))
+def cover(still, title, venue, line, track, out, nograde=False):
+    g = (lambda x: x.convert('RGB')) if nograde else grade
+    im = g(Image.open(still)).resize((W, H), Image.LANCZOS) if Image.open(still).size != (W, H) else g(Image.open(still))
     d = ImageDraw.Draw(im)
     x0, y0, pad, mw = 60, 220, 40, W - 120 - 80
     tf = U(78)
@@ -109,13 +110,16 @@ def main():
     ap.add_argument('--start', type=float, default=0); ap.add_argument('--dur', type=float, required=True)
     ap.add_argument('--still', type=float, required=True, help='time (s) in src of the cover frame')
     ap.add_argument('--hookdur', type=float, default=0, help='seconds the hook stays on screen (0 = whole clip)')
+    ap.add_argument('--nograde', action='store_true', help='keep the cover still\'s original colours (no contrast/colour boost)')
+    ap.add_argument('--stillimg', default=None, help='use this image file as the cover still (e.g. a cleaned-up frame)')
     ap.add_argument('--coversrc', default=None, help='take the cover still from this clip instead of --src')
     ap.add_argument('--coverlast', action='store_true', help='put the cover at the end instead of frame 0 (Instagram ignores end thumbnails)')
     ap.add_argument('--smooth', action='store_true', help='light denoise for crunchy phone footage')
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     still = os.path.join(a.out, 'still.png'); cov = os.path.join(a.out, 'cover.jpg'); hk = os.path.join(a.out, 'hook.png')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(a.still), '-i', a.coversrc or a.src, '-frames:v', '1', still], check=True)
-    cover(still, a.title, a.venue, a.line, a.track, cov)
+    if a.stillimg: Image.open(a.stillimg).convert('RGB').save(still)
+    else: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(a.still), '-i', a.coversrc or a.src, '-frames:v', '1', still], check=True)
+    cover(still, a.title, a.venue, a.line, a.track, cov, a.nograde)
     hook_png(a.hook, hk)
     d = a.dur; hd = a.hookdur or d
     vf = 'scale=1080:1920:flags=bicubic:force_original_aspect_ratio=increase,crop=1080:1920' + (',hqdn3d=3:3:4:4' if a.smooth else '') + ',setsar=1,fps=30'
