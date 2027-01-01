@@ -21,7 +21,8 @@ spec = {
 as a raw ffmpeg filter instead, e.g. "hflip,vflip" to turn a clip filmed from behind the decks the right way up.
 deck_crop is in the deck video's displayed (rotated) pixels and should have the 1080:950 aspect.
 
-v2 layout ("layout": "v2", Jan 2027): short clip centred on the transition, hook text in a white box
+v2 layout ("layout": "v2", Jan 2027): clip length set per blend (no fixed rule: a short cut around the
+transition for some, the whole mix when the build-up is the hook, as Tom decided 1 Jan 2027), hook text in a white box
 up top, small art chips instead of big album art, thin waveform strip, decks as the main picture.
 Extra keys: "hook": "Rate this blend 1-10 👇" (emoji are dropped: the font has none).
 """
