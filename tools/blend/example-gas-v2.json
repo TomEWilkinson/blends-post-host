@@ -1,0 +1,38 @@
+{
+ "deck": "/mnt/user-data/uploads/IMG_0203.mov",
+ "deck_transpose": 2,
+ "deck_crop": [
+  65,
+  1058,
+  980,
+  862
+ ],
+ "deck_offset": 10.64,
+ "screen": "/mnt/user-data/uploads/2026-11-14_18-59-54.mov",
+ "wave_crop": [
+  928,
+  628,
+  1600,
+  280
+ ],
+ "audio": "deck",
+ "start": 42.5,
+ "dur": 14,
+ "a": {
+  "title": "Gas",
+  "artist": "BICEP, Lauren Duffus, SOARR",
+  "art": "/home/claude/mix/art_gas.jpg",
+  "bpm": "125",
+  "key": "4A"
+ },
+ "b": {
+  "title": "Stupidisco",
+  "artist": "Junior Jack",
+  "art": "/home/claude/mix/art_stupidisco.jpg",
+  "bpm": "125",
+  "key": "4A"
+ },
+ "out": "/home/claude/mix/gas-v2.mp4",
+ "layout": "v2",
+ "hook": "A 2004 classic into BICEP. Does it work?"
+}

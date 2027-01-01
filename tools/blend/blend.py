@@ -19,6 +19,10 @@ spec = {
 }
 "deck_transpose": 2 rotates a sideways deck clip 90 degrees anticlockwise first (1 = clockwise).
 deck_crop is in the deck video's displayed (rotated) pixels and should have the 1080:950 aspect.
+
+v2 layout ("layout": "v2", Jan 2027): short clip centred on the transition, hook text in a white box
+up top, small art chips instead of big album art, thin waveform strip, decks as the main picture.
+Extra keys: "hook": "Rate this blend 1-10 👇" (emoji are dropped: the font has none).
 """
 import json, os, subprocess, sys
 from PIL import Image, ImageDraw
@@ -61,17 +65,62 @@ def overlay(a, b, out):
     im.save(out)
 
 
+V2 = dict(WAVE_Y=560, WAVE_H=130, DECK_Y=720)
+
+
+def overlay_v2(a, b, hook, out):
+    im = Image.new('RGBA', (W, H), K)
+    d = ImageDraw.Draw(im)
+    im.paste((0, 0, 0, 0), (0, V2['WAVE_Y'], W, V2['WAVE_Y'] + V2['WAVE_H']))
+    im.paste((0, 0, 0, 0), (0, V2['DECK_Y'], W, V2['DECK_Y'] + DECK_H))
+    # hook box
+    hook = ''.join(ch for ch in hook if ord(ch) < 0x2000).strip()
+    f = U(54); lines = wrap(d, hook, f, W - 200)
+    lh = 68; bh = lh * len(lines) + 44; bw = max(d.textlength(l, font=f) for l in lines) + 72
+    x0 = (W - bw) / 2; y0 = 150
+    d.rounded_rectangle((x0, y0, x0 + bw, y0 + bh), 24, fill='#FFFFFF')
+    for i, l in enumerate(lines):
+        d.text((W / 2, y0 + 22 + i * lh + lh / 2), l, font=f, fill=K, anchor='mm')
+    # track chips: art + title/artist, A x B
+    y = y0 + bh + 44; A = 110; half = (W - 120) // 2
+    for x, t in ((60, a), (60 + half + 40, b)):
+        art = Image.open(t['art']).convert('RGB').resize((A, A), Image.LANCZOS)
+        m = Image.new('L', (A, A), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, A, A), 14, fill=255)
+        im.paste(art, (x, y), m)
+        tx = x + A + 18; tw = half - 40 - A - 18
+        tf = U(30)
+        while d.textlength(t['title'], font=tf) > tw and tf.size > 18: tf = U(tf.size - 2)
+        d.text((tx, y + 18), t['title'], font=tf, fill=C)
+        af = S(24)
+        while d.textlength(t['artist'], font=af) > tw and af.size > 14: af = S(af.size - 1)
+        d.text((tx, y + 60), t['artist'], font=af, fill=L)
+    d.text((W // 2 + 10, y + A // 2), '×', font=U(64), fill=Y, anchor='mm')
+    same = a['bpm'] == b['bpm'] and a['key'] == b['key']
+    info = f"Both {a['bpm']} BPM · {a['key']}" if same else f"{a['bpm']} · {a['key']}  →  {b['bpm']} · {b['key']}"
+    d.text((W // 2, V2['WAVE_Y'] - 28), info, font=S(28, 700), fill=Y, anchor='mm')
+    # logo pill under the deck
+    lg = logo(64); tw2 = d.textlength('BUZZING BLENDS', font=U(24))
+    px, py = 40, V2['DECK_Y'] + DECK_H + 40
+    d.rounded_rectangle((px, py, px + 22 + lg.width + 14 + tw2 + 28, py + 64), 32, fill=K, outline=Y, width=2)
+    im.paste(lg, (px + 22, py + 1), lg)
+    d.text((px + 22 + lg.width + 14, py + 32), 'BUZZING BLENDS', font=U(24), fill=C, anchor='lm')
+    im.save(out)
+
+
 def main():
     s = json.load(open(sys.argv[1]))
     base = os.path.splitext(s['out'])[0]
     ov = base + '-overlay.png'
-    overlay(s['a'], s['b'], ov)
+    v2 = s.get('layout') == 'v2'
+    if v2: overlay_v2(s['a'], s['b'], s.get('hook', 'Rate this blend 1-10'), ov)
+    else: overlay(s['a'], s['b'], ov)
+    WY, WH, DY = (V2['WAVE_Y'], V2['WAVE_H'], V2['DECK_Y']) if v2 else (WAVE_Y, WAVE_H, DECK_Y)
     dx, dy, dw, dh = s['deck_crop']; wx, wy, ww, wh = s['wave_crop']
     st, du = s['start'], s['dur']
     fc = (f"color=c={K}:s={W}x{H}:r=30:d={du}[bg];"
           f"[0:v]{('transpose=' + str(s['deck_transpose']) + ',') if s.get('deck_transpose') is not None else ''}crop={dw}:{dh}:{dx}:{dy},scale={W}:{DECK_H},fps=30,setsar=1,setpts=PTS-STARTPTS[deck];"
-          f"[1:v]crop={ww}:{wh}:{wx}:{wy},scale={W}:{WAVE_H},fps=30,setsar=1,setpts=PTS-STARTPTS[wave];"
-          f"[bg][deck]overlay=0:{DECK_Y}:shortest=1[v1];[v1][wave]overlay=0:{WAVE_Y}:shortest=1[v2];"
+          f"[1:v]crop={ww}:{wh}:{wx}:{wy},scale={W}:{WH},fps=30,setsar=1,setpts=PTS-STARTPTS[wave];"
+          f"[bg][deck]overlay=0:{DY}:shortest=1[v1];[v1][wave]overlay=0:{WY}:shortest=1[v2];"
           f"[v2][2:v]overlay=0:0,format=yuv420p[v];"
           f"[{'0' if s.get('audio') == 'deck' else '1'}:a]loudnorm=I=-14:TP=-1.5:LRA=11,afade=t=in:d=0.3,afade=t=out:st={du - 0.6}:d=0.6,aresample=48000[a]")
     cmd = ['ffmpeg', '-v', 'error', '-y',
