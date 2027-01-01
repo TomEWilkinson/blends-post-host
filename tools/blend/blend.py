@@ -17,7 +17,8 @@ spec = {
   "b": {...},
   "out": "blend.mp4"
 }
-"deck_transpose": 2 rotates a sideways deck clip 90 degrees anticlockwise first (1 = clockwise).
+"deck_transpose": 2 rotates a sideways deck clip 90 degrees anticlockwise first (1 = clockwise); a string is used
+as a raw ffmpeg filter instead, e.g. "hflip,vflip" to turn a clip filmed from behind the decks the right way up.
 deck_crop is in the deck video's displayed (rotated) pixels and should have the 1080:950 aspect.
 
 v2 layout ("layout": "v2", Jan 2027): short clip centred on the transition, hook text in a white box
@@ -118,7 +119,7 @@ def main():
     dx, dy, dw, dh = s['deck_crop']; wx, wy, ww, wh = s['wave_crop']
     st, du = s['start'], s['dur']
     fc = (f"color=c={K}:s={W}x{H}:r=30:d={du}[bg];"
-          f"[0:v]{('transpose=' + str(s['deck_transpose']) + ',') if s.get('deck_transpose') is not None else ''}crop={dw}:{dh}:{dx}:{dy},scale={W}:{DECK_H},fps=30,setsar=1,setpts=PTS-STARTPTS[deck];"
+          f"[0:v]{(s['deck_transpose'] + ',' if isinstance(s['deck_transpose'], str) else 'transpose=' + str(s['deck_transpose']) + ',') if s.get('deck_transpose') is not None else ''}crop={dw}:{dh}:{dx}:{dy},scale={W}:{DECK_H},fps=30,setsar=1,setpts=PTS-STARTPTS[deck];"
           f"[1:v]crop={ww}:{wh}:{wx}:{wy},scale={W}:{WH},fps=30,setsar=1,setpts=PTS-STARTPTS[wave];"
           f"[bg][deck]overlay=0:{DY}:shortest=1[v1];[v1][wave]overlay=0:{WY}:shortest=1[v2];"
           f"[v2][2:v]overlay=0:0,format=yuv420p[v];"
