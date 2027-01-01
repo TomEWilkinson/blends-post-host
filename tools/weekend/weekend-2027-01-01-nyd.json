@@ -1,0 +1,39 @@
+{
+ "title": "NYD WEEKEND",
+ "range": "FRIDAY 1 – SATURDAY 2 JAN",
+ "note": "Day parties from 2pm · Teletech runs through to Saturday morning",
+ "big_max": 3,
+ "days": [
+  {"label": "Friday 1 Jan · New Year's Day", "picks": [
+    {"name": "Moxy Muzik: Darius Syrossian", "venue": "Sankeys · Matt Jam Lamont", "genre": "House · UKG"},
+    {"name": "Teletech NYD", "venue": "Hidden → The White Hotel", "genre": "Hard Techno"},
+    {"name": "Meat Free NYD Party", "venue": "The DBA · from 2pm", "genre": "Techno"},
+    {"name": "Detroit In Effect", "venue": "The White Hotel", "genre": "Detroit Techno"},
+    {"name": "Keep It Cryptic (free)", "venue": "The Golden Lion · from 2pm", "genre": "Underground"},
+    {"name": "Sticky Heat NYD Pub Rave", "venue": "Piccadilly Central · 4–10pm", "genre": "House"}
+  ]},
+  {"label": "Saturday 2 Jan", "picks": [
+    {"name": "TZ: Ben Murphy", "venue": "Stage & Radio", "genre": "House"}
+  ]}
+ ],
+ "headliners": [
+  {"date": "Friday 1 Jan", "title": "Darius Syrossian", "event": "Moxy Muzik New Year's Day",
+   "rows": [["Headline", "Darius Syrossian"], ["With", "Matt Jam Lamont · Harry Collett"]],
+   "support": "House and UK garage to blow away the cobwebs.", "venue": "Sankeys", "pills": ["House · UKG", "Day party"]},
+  {"date": "Friday 1 Jan", "title": "Teletech NYD", "event": "New Year's Day, two venues",
+   "rows": [["Hidden", "10pm–4am · Kalte Liebe, 2FEL, Antonym, George Radsport"], ["Then", "The White Hotel · 4am–10am Saturday"]],
+   "support": "Hard techno, hard house and donk, straight through to Saturday breakfast.", "venue": "Hidden + The White Hotel", "pills": ["Hard Techno", "22:00–10:00"]},
+  {"date": "Friday 1 Jan", "title": "Meat Free NYD", "event": "New Year's Day Party",
+   "rows": [["Lineup", "aalice · AOIFE · Blasha & Allatt · Bucko + more"]],
+   "support": "Meat Free's New Year's Day special is a Manchester techno tradition.", "venue": "The DBA", "pills": ["Techno", "From 14:00"]}
+ ],
+ "underground": [
+  {"when": "Fri 1 Jan · 22:00", "name": "Detroit In Effect", "venue": "The White Hotel", "genre": "Detroit Techno", "note": "One of the last chances to go before it closes in February."},
+  {"when": "Fri 1 Jan · 14:00", "name": "Keep It Cryptic: CHÉ WAX", "venue": "The Golden Lion", "genre": "Underground", "note": "Free entry New Year's Day session."},
+  {"when": "Sat 2 Jan · 23:00", "name": "TZ: Ben Murphy", "venue": "Stage & Radio", "genre": "House", "note": "Heavy house to finish off the holidays."}
+ ],
+ "also": [
+  {"when": "Fri 1 Jan · 16:00", "name": "Sticky Heat & Supernature Pub Rave", "venue": "Piccadilly Central", "genre": "House"},
+  {"when": "Fri 1 Jan · 16:00", "name": "Church of Trance: Bryan Kearney", "venue": "St Mary's, Stockport", "genre": "Trance"}
+ ]
+}
